@@ -1,0 +1,2933 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>G Estudio 16-9th Cafe Boutique — Bacolod City</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,400&amp;family=Space+Grotesk:wght@300;400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+      :root {
+        --bg-dark: #0a0a0a;
+        --bg-light: #f7f7f5;
+        --g1: #1a1a1a;
+        --g2: #4d4d4d;
+        --g3: #8c8c8c;
+        --g4: #d9d9d9;
+        --g5: #ededed;
+        --gold: #c9a24b;
+        --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --container: 1440px;
+        --pad: clamp(1.25rem, 4vw, 4rem);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        font-family: "Space Grotesk", system-ui, sans-serif;
+        background: var(--bg-dark);
+        color: var(--bg-light);
+        overflow-x: hidden;
+        font-size: clamp(0.95rem, 1vw, 1.0625rem);
+        line-height: 1.6;
+        font-weight: 400;
+      }
+      ::selection {
+        background: var(--bg-light);
+        color: var(--bg-dark);
+      }
+
+      .grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 200;
+        opacity: 0.08;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+      }
+
+      .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 2px;
+        background: var(--bg-light);
+        width: 0%;
+        z-index: 300;
+        transition: width 0.1s linear;
+      }
+
+      .serif {
+        font-family: "Fraunces", Georgia, serif;
+        font-optical-sizing: auto;
+      }
+      .eyebrow {
+        font-size: 0.7rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        font-weight: 500;
+        color: var(--g3);
+      }
+      .eyebrow-light {
+        color: var(--g3);
+      }
+      .section-num {
+        font-size: 0.7rem;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: var(--g3);
+        display: inline-block;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: "Fraunces", Georgia, serif;
+        font-weight: 300;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+      }
+      em,
+      .italic {
+        font-style: italic;
+        font-weight: 300;
+      }
+
+      .nav-dock {
+        position: fixed;
+        top: 1.25rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 150;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+        box-shadow:
+          0 8px 32px rgba(0, 0, 0, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.5s var(--ease-spring),
+          background 0.4s ease;
+        max-width: calc(100vw - 2rem);
+      }
+      .nav-dock.scrolled {
+        background: rgba(10, 10, 10, 0.7);
+      }
+      .nav-logo {
+        font-family: "Fraunces", serif;
+        font-size: 0.95rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: var(--bg-light);
+        text-decoration: none;
+        padding-right: 0.75rem;
+        border-right: 1px solid rgba(255, 255, 255, 0.12);
+        white-space: nowrap;
+      }
+      .nav-logo img {
+        height: 22px;
+        width: auto;
+        display: block;
+        filter: grayscale(1) contrast(1.1);
+      }
+      .nav-logo .dot {
+        color: var(--gold);
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+      }
+      .nav-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.875rem;
+        border-radius: 999px;
+        color: var(--g4);
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        transition:
+          color 0.25s ease,
+          background 0.25s ease;
+      }
+      .nav-link .icon {
+        display: none;
+        width: 16px;
+        height: 16px;
+      }
+      .nav-link .label {
+        display: inline;
+      }
+      .nav-link:hover {
+        color: var(--bg-light);
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .nav-link.active {
+        color: var(--bg-light);
+      }
+      .nav-link.active::before {
+        content: "";
+        position: absolute;
+        bottom: 0.25rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--bg-light);
+      }
+
+      @media (max-width: 880px) {
+        .nav-dock {
+          padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+          gap: 0.25rem;
+        }
+        .nav-logo {
+          font-size: 0.85rem;
+          padding-right: 0.5rem;
+        }
+        .nav-link {
+          padding: 0.5rem 0.55rem;
+        }
+        .nav-link .icon {
+          display: block;
+        }
+        .nav-link .label {
+          display: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .nav-dock {
+          top: 0.75rem;
+        }
+        .nav-logo {
+          font-size: 0.78rem;
+        }
+        .nav-link {
+          padding: 0.65rem 0.65rem;
+          min-width: 44px;
+          min-height: 44px;
+          justify-content: center;
+        }
+        .nav-link .icon {
+          width: 18px;
+          height: 18px;
+        }
+      }
+
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        background: var(--bg-dark);
+        color: var(--bg-light);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 6rem var(--pad) 3rem;
+        overflow: hidden;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .hero-photo {
+        position: absolute;
+        inset: 0;
+        background-image: url("assets/img/big.jpg");
+        background-size: cover;
+        background-position: center;
+        filter: grayscale(1) contrast(1.05);
+        opacity: 0.22;
+        transform: scale(1.02);
+      }
+      .mesh {
+        position: absolute;
+        inset: -10%;
+        background:
+          radial-gradient(
+            ellipse 60% 50% at 20% 30%,
+            rgba(140, 140, 140, 0.18),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 50% 60% at 85% 70%,
+            rgba(77, 77, 77, 0.5),
+            transparent 65%
+          ),
+          radial-gradient(
+            ellipse 40% 40% at 50% 50%,
+            rgba(217, 217, 217, 0.04),
+            transparent 70%
+          );
+        animation: mesh-drift 24s ease-in-out infinite;
+        will-change: transform;
+      }
+      @keyframes mesh-drift {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg) translate(0, 0);
+        }
+        33% {
+          transform: scale(1.08) rotate(1.5deg) translate(-1.5%, 1%);
+        }
+        66% {
+          transform: scale(1.05) rotate(-1deg) translate(1.5%, -1%);
+        }
+      }
+      .hero-vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 40%,
+          rgba(10, 10, 10, 0.6) 100%
+        );
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: var(--container);
+        margin: 0 auto;
+        width: 100%;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 4rem;
+      }
+      .hero-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: clamp(2rem, 5vw, 4rem);
+        gap: 1.5rem;
+        flex-wrap: wrap;
+      }
+      .rating-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.45rem 0.95rem;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.03);
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+      }
+      .rating-pill .stars {
+        color: var(--bg-light);
+        letter-spacing: 0.1em;
+      }
+      .rating-pill .dot-sep {
+        color: var(--g3);
+      }
+      .rating-pill .count {
+        color: var(--g3);
+      }
+
+      .hero-title {
+        font-size: clamp(2.75rem, 9.5vw, 8.5rem);
+        font-weight: 300;
+        line-height: 0.96;
+        letter-spacing: -0.035em;
+        max-width: 14ch;
+      }
+      .hero-title .italic {
+        font-weight: 300;
+      }
+      .gold-hairline {
+        width: 80px;
+        height: 1px;
+        background: var(--gold);
+        margin: clamp(1.5rem, 3vw, 2.5rem) 0;
+        transform-origin: left;
+        animation: line-grow 1.4s var(--ease-spring) 0.6s both;
+      }
+      @keyframes line-grow {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+
+      .hero-cta {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: clamp(1rem, 2vw, 1.5rem);
+      }
+      .magnetic-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 1rem 1.6rem;
+        border-radius: 999px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          transform 0.4s var(--ease-spring),
+          background 0.3s ease,
+          color 0.3s ease;
+        will-change: transform;
+        border: none;
+      }
+      .magnetic-btn.primary {
+        background: var(--bg-light);
+        color: var(--bg-dark);
+      }
+      .magnetic-btn.primary:hover {
+        background: var(--g4);
+      }
+      .magnetic-btn.secondary {
+        background: transparent;
+        color: var(--bg-light);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      .magnetic-btn.secondary:hover {
+        border-color: rgba(255, 255, 255, 0.6);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .magnetic-btn .arrow {
+        transition: transform 0.4s var(--ease-spring);
+      }
+      .magnetic-btn:hover .arrow {
+        transform: translateX(3px);
+      }
+      .magnetic-btn span.inner {
+        display: inline-block;
+        transition: transform 0.4s var(--ease-spring);
+      }
+
+      .hero-footer {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+      }
+      .scroll-cue {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .scroll-line {
+        width: 60px;
+        height: 1px;
+        background: var(--g2);
+        position: relative;
+        overflow: hidden;
+      }
+      .scroll-line::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 30%;
+        background: var(--bg-light);
+        animation: scroll-slide 2.4s var(--ease-spring) infinite;
+      }
+      @keyframes scroll-slide {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(330%);
+        }
+      }
+      .hero-coords {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        color: var(--g3);
+        text-transform: uppercase;
+      }
+
+      .hero-meta,
+      .hero-title,
+      .hero-cta,
+      .hero-footer {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: hero-in 1s var(--ease-spring) forwards;
+      }
+      .hero-meta {
+        animation-delay: 0.1s;
+      }
+      .hero-title {
+        animation-delay: 0.25s;
+      }
+      .hero-cta {
+        animation-delay: 0.55s;
+      }
+      .hero-footer {
+        animation-delay: 0.75s;
+      }
+      @keyframes hero-in {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      section {
+        position: relative;
+        padding: clamp(5rem, 12vw, 9rem) var(--pad);
+      }
+      .section-inner {
+        max-width: var(--container);
+        margin: 0 auto;
+      }
+      .section-header {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 2rem;
+        align-items: end;
+        margin-bottom: clamp(3rem, 6vw, 5rem);
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid;
+      }
+      .section-header h2 {
+        font-size: clamp(1.85rem, 5vw, 4rem);
+        font-weight: 300;
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+        max-width: 18ch;
+      }
+      .section-header .section-num {
+        padding-bottom: 0.5rem;
+      }
+      @media (max-width: 720px) {
+        .section-header {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+          align-items: start;
+        }
+      }
+
+      .about {
+        background: var(--bg-light);
+        color: var(--bg-dark);
+      }
+      .about .section-header {
+        border-color: var(--g4);
+      }
+      .about .section-num {
+        color: var(--g2);
+      }
+      .about-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: clamp(2rem, 6vw, 6rem);
+        align-items: start;
+      }
+      .about-lead {
+        font-family: "Fraunces", serif;
+        font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+        font-weight: 300;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+        color: var(--bg-dark);
+      }
+      .about-lead .italic {
+        color: var(--g2);
+      }
+      .about-body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+      .about-body p {
+        color: var(--g2);
+        font-size: clamp(0.95rem, 1.05vw, 1.0625rem);
+        line-height: 1.7;
+      }
+      .atmosphere-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--g4);
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 1rem;
+        border-radius: 999px;
+        border: 1px solid var(--g4);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        color: var(--g2);
+        transition: all 0.3s var(--ease-spring);
+        background: transparent;
+      }
+      .chip:hover {
+        background: var(--bg-dark);
+        color: var(--bg-light);
+        border-color: var(--bg-dark);
+      }
+      .chip .dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: currentColor;
+        margin-right: 0.5rem;
+        opacity: 0.5;
+      }
+      @media (max-width: 880px) {
+        .about-grid {
+          grid-template-columns: 1fr;
+          gap: 2.5rem;
+        }
+      }
+
+      .menu {
+        background: var(--bg-dark);
+        color: var(--bg-light);
+      }
+      .menu .section-header {
+        border-color: var(--g1);
+      }
+      .menu .section-num {
+        color: var(--g3);
+      }
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--g1);
+        border: 1px solid var(--g1);
+      }
+      .menu-card {
+        position: relative;
+        background: var(--bg-dark);
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        overflow: hidden;
+        cursor: pointer;
+        transition: background 0.4s ease;
+        min-height: 380px;
+      }
+      .menu-card:hover {
+        background: #050505;
+      }
+      .card-visual {
+        position: relative;
+        aspect-ratio: 1;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .visual-default,
+      .visual-hover {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          opacity 0.6s var(--ease-spring),
+          transform 0.6s var(--ease-spring);
+      }
+      .visual-hover {
+        opacity: 0;
+        transform: scale(1.1);
+      }
+      .menu-card:hover .visual-default {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      .menu-card:hover .visual-hover {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .visual-default svg,
+      .visual-hover svg {
+        width: 70%;
+        height: 70%;
+      }
+      .card-bg {
+        position: absolute;
+        inset: 0;
+        opacity: 0.5;
+        background: radial-gradient(
+          circle at center,
+          var(--g1),
+          transparent 70%
+        );
+        transition: opacity 0.4s ease;
+      }
+      .menu-card:hover .card-bg {
+        opacity: 1;
+      }
+      .card-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--g3);
+      }
+      .meta-price {
+        color: var(--bg-light);
+      }
+      .card-meta h3 {
+        font-size: clamp(1.3rem, 2vw, 1.7rem);
+        font-weight: 300;
+        letter-spacing: -0.015em;
+      }
+      .meta-desc {
+        font-size: 0.85rem;
+        color: var(--g3);
+        line-height: 1.5;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition:
+          max-height 0.5s var(--ease-spring),
+          opacity 0.4s ease 0.1s,
+          margin-top 0.5s var(--ease-spring);
+      }
+      .menu-card:hover .meta-desc {
+        max-height: 80px;
+        opacity: 1;
+        margin-top: 0.25rem;
+      }
+      @media (hover: none) and (pointer: coarse) {
+        .menu-card .meta-desc {
+          max-height: 80px;
+          opacity: 1;
+          margin-top: 0.25rem;
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .menu-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .menu-grid {
+          grid-template-columns: 1fr;
+        }
+        .menu-card {
+          min-height: 340px;
+          padding: 1.5rem;
+        }
+      }
+
+      .gallery {
+        background: var(--bg-light);
+        color: var(--bg-dark);
+      }
+      .gallery .section-header {
+        border-color: var(--g4);
+      }
+      .gallery .section-num {
+        color: var(--g2);
+      }
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        grid-auto-rows: 200px;
+      }
+      .gallery-item {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        background: var(--g5);
+        border: 1px solid var(--g4);
+        transition: transform 0.5s var(--ease-spring);
+      }
+      .gallery-item:hover,
+      .gallery-item:focus-visible {
+        transform: translateY(-4px);
+      }
+      .gallery-item:focus-visible {
+        outline: 1px solid var(--bg-dark);
+        outline-offset: 4px;
+      }
+      .gallery-item.tall {
+        grid-row: span 2;
+      }
+      .gallery-item.wide {
+        grid-column: span 2;
+      }
+      .gallery-item.big {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+
+      .gallery-visual {
+        position: absolute;
+        inset: 0;
+        transition: transform 0.8s var(--ease-spring);
+      }
+      .gallery-item:hover .gallery-visual {
+        transform: scale(1.05);
+      }
+      .gallery-item .caption {
+        position: absolute;
+        bottom: 0.75rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        color: var(--bg-light);
+        font-size: 0.65rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.4s ease,
+          transform 0.4s var(--ease-spring);
+        z-index: 2;
+        pointer-events: none;
+      }
+      .gallery-item::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          rgba(10, 10, 10, 0.7),
+          transparent 50%
+        );
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        z-index: 1;
+      }
+      .gallery-item:hover::after,
+      .gallery-item:focus-visible::after {
+        opacity: 1;
+      }
+      .gallery-item:hover .caption,
+      .gallery-item:focus-visible .caption {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      @media (hover: none) and (pointer: coarse) {
+        .gallery-item::after {
+          opacity: 1;
+        }
+        .gallery-item .caption {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .clip-diagonal {
+        clip-path: polygon(0 0, 100% 0, 100% 85%, 85% 100%, 0 100%);
+      }
+      .clip-arch {
+        clip-path: inset(0 round 50% 50% 0 0);
+        border-radius: 0;
+      }
+      .clip-circle {
+        clip-path: circle(48% at 50% 50%);
+      }
+      .clip-pill {
+        clip-path: inset(0 round 999px);
+      }
+
+      @media (max-width: 1024px) {
+        .gallery-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .gallery-item.big {
+          grid-column: span 2;
+        }
+      }
+      @media (max-width: 720px) {
+        .gallery-grid {
+          grid-template-columns: repeat(2, 1fr);
+          grid-auto-rows: 160px;
+          gap: 0.5rem;
+        }
+        .gallery-item.big,
+        .gallery-item.wide {
+          grid-column: span 2;
+        }
+        .gallery-item.big,
+        .gallery-item.tall {
+          grid-row: span 1;
+        }
+      }
+
+      .reviews {
+        background: var(--bg-dark);
+        color: var(--bg-light);
+        overflow: hidden;
+      }
+      .reviews .section-header {
+        border-color: var(--g1);
+      }
+      .reviews .section-num {
+        color: var(--g3);
+      }
+      .reviews-top {
+        display: grid;
+        grid-template-columns: 1fr 1.5fr;
+        gap: clamp(2rem, 5vw, 5rem);
+        align-items: center;
+        margin-bottom: clamp(2.5rem, 5vw, 4rem);
+      }
+      .big-rating {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .big-rating .num {
+        font-family: "Fraunces", serif;
+        font-size: clamp(4rem, 10vw, 7rem);
+        font-weight: 300;
+        line-height: 0.9;
+        letter-spacing: -0.04em;
+      }
+      .big-rating .num .small {
+        font-size: 0.4em;
+        color: var(--g3);
+      }
+      .big-rating .stars {
+        font-size: 1.1rem;
+        letter-spacing: 0.2em;
+        color: var(--bg-light);
+      }
+      .big-rating .label {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--g3);
+      }
+      .breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .bar-row {
+        display: grid;
+        grid-template-columns: 1.5rem 1fr 1.5rem;
+        gap: 0.75rem;
+        align-items: center;
+        font-size: 0.75rem;
+        color: var(--g3);
+      }
+      .bar-track {
+        height: 4px;
+        background: var(--g1);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        width: 0;
+        height: 100%;
+        background: var(--bg-light);
+        border-radius: 2px;
+        transition: width 1.2s var(--ease-spring);
+      }
+
+      .marquee {
+        position: relative;
+        margin: 0 calc(-1 * var(--pad));
+        overflow: hidden;
+        padding: 1rem 0;
+        mask-image: linear-gradient(
+          to right,
+          transparent,
+          black 5%,
+          black 95%,
+          transparent
+        );
+        -webkit-mask-image: linear-gradient(
+          to right,
+          transparent,
+          black 5%,
+          black 95%,
+          transparent
+        );
+      }
+      .marquee-track {
+        display: flex;
+        gap: 1.25rem;
+        width: max-content;
+        animation: marquee 50s linear infinite;
+      }
+      .marquee:hover .marquee-track {
+        animation-play-state: paused;
+      }
+      @keyframes marquee {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .review-card {
+        flex: 0 0 360px;
+        padding: 2rem;
+        border: 1px solid var(--g1);
+        background: rgba(255, 255, 255, 0.02);
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        scroll-snap-align: start;
+      }
+      .review-card .stars {
+        color: var(--bg-light);
+        letter-spacing: 0.15em;
+      }
+      .review-card .text {
+        font-family: "Fraunces", serif;
+        font-size: 1.1rem;
+        font-weight: 300;
+        line-height: 1.45;
+        color: var(--bg-light);
+        flex: 1;
+      }
+      .review-card .text .italic {
+        color: var(--g3);
+      }
+      .review-card .author {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1rem;
+        border-top: 1px solid var(--g1);
+      }
+      .review-card .author .name {
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+      .review-card .author .meta {
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--g3);
+      }
+      .review-card .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--g1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Fraunces", serif;
+        font-size: 0.85rem;
+        color: var(--bg-light);
+        border: 1px solid var(--g2);
+      }
+      .review-card .author-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .marquee-touch {
+        display: none;
+        gap: 1rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 1rem;
+        margin: 0 calc(-1 * var(--pad)) 0 0;
+        padding-left: var(--pad);
+        padding-right: var(--pad);
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .marquee-touch::-webkit-scrollbar {
+        display: none;
+      }
+      .marquee-touch .review-card {
+        flex: 0 0 85%;
+        scroll-snap-align: start;
+      }
+      @media (hover: none) and (pointer: coarse) {
+        .marquee {
+          display: none;
+        }
+        .marquee-touch {
+          display: flex;
+        }
+      }
+      @media (max-width: 720px) {
+        .reviews-top {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+      }
+
+      .visit {
+        background: var(--bg-light);
+        color: var(--bg-dark);
+      }
+      .visit .section-header {
+        border-color: var(--g4);
+      }
+      .visit .section-num {
+        color: var(--g2);
+      }
+      .visit-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        gap: clamp(2rem, 5vw, 4rem);
+        align-items: stretch;
+      }
+      .visit-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .info-block {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 1.5rem;
+        padding: 1.25rem 0;
+        border-bottom: 1px solid var(--g4);
+        align-items: start;
+      }
+      .info-block:first-of-type {
+        padding-top: 0;
+      }
+      .info-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--g3);
+        padding-top: 0.2rem;
+      }
+      .info-value {
+        font-size: 1rem;
+        color: var(--bg-dark);
+        line-height: 1.5;
+      }
+      .info-value a {
+        color: inherit;
+        text-decoration: none;
+        border-bottom: 1px solid var(--g3);
+        transition: border-color 0.3s ease;
+      }
+      .info-value a:hover {
+        border-color: var(--bg-dark);
+      }
+      .info-value .sub {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--g3);
+        margin-top: 0.25rem;
+      }
+      .social-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+      }
+      .social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--g4);
+        color: var(--bg-dark);
+        text-decoration: none;
+        transition: all 0.3s var(--ease-spring);
+      }
+      .social-link:hover {
+        background: var(--bg-dark);
+        color: var(--bg-light);
+        border-color: var(--bg-dark);
+        transform: translateY(-2px);
+      }
+      .social-link svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .map-block {
+        position: relative;
+        background: var(--g5);
+        border: 1px solid var(--g4);
+        min-height: 420px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .map-canvas {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+        background: var(--g5);
+      }
+      #leafletMap {
+        width: 100%;
+        height: 100%;
+        min-height: 340px;
+        filter: grayscale(1) contrast(1.05);
+      }
+      .leaflet-control-attribution {
+        font-size: 9px;
+      }
+      .map-touch-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(10, 10, 10, 0.25);
+        cursor: pointer;
+        transition: opacity 0.4s ease;
+      }
+      .map-touch-overlay span {
+        padding: 0.6rem 1.2rem;
+        border-radius: 999px;
+        background: rgba(10, 10, 10, 0.7);
+        color: var(--bg-light);
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 500;
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      .map-touch-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .map-label {
+        position: absolute;
+        bottom: 1rem;
+        left: 1rem;
+        right: 1rem;
+        background: var(--bg-dark);
+        color: var(--bg-light);
+        padding: 1rem 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        z-index: 4;
+      }
+      .map-label .label-text {
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        line-height: 1.4;
+      }
+      .map-label .label-text strong {
+        display: block;
+        font-family: "Fraunces", serif;
+        font-size: 1rem;
+        font-weight: 400;
+        margin-bottom: 0.15rem;
+      }
+      .map-label .directions-btn {
+        flex-shrink: 0;
+        padding: 0.6rem 1rem;
+        background: var(--bg-light);
+        color: var(--bg-dark);
+        text-decoration: none;
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 500;
+        transition: background 0.3s ease;
+      }
+      .map-label .directions-btn:hover {
+        background: var(--gold);
+        color: var(--bg-dark);
+      }
+
+      @media (max-width: 880px) {
+        .visit-grid {
+          grid-template-columns: 1fr;
+        }
+        .map-block {
+          min-height: 340px;
+        }
+        .info-block {
+          grid-template-columns: 1fr;
+          gap: 0.4rem;
+          padding: 1rem 0;
+        }
+      }
+
+      .footer {
+        background: var(--bg-dark);
+        color: var(--bg-light);
+        padding: clamp(3rem, 6vw, 5rem) var(--pad) 2rem;
+        border-top: 1px solid var(--g1);
+      }
+      .footer-inner {
+        max-width: var(--container);
+        margin: 0 auto;
+      }
+      .footer-top {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 2rem;
+        padding-bottom: 3rem;
+        border-bottom: 1px solid var(--g1);
+      }
+      .footer-logo {
+        font-family: "Fraunces", serif;
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        font-weight: 300;
+        letter-spacing: -0.01em;
+        margin-bottom: 0.5rem;
+      }
+      .footer-logo img {
+        height: 32px;
+        width: auto;
+        display: block;
+        filter: grayscale(1) contrast(1.1);
+      }
+      .footer-logo .dot {
+        color: var(--gold);
+      }
+      .footer-tag {
+        color: var(--g3);
+        font-size: 0.85rem;
+        max-width: 30ch;
+      }
+      .footer-col h4 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 0.7rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--g3);
+        font-weight: 500;
+        margin-bottom: 1rem;
+      }
+      .footer-col p,
+      .footer-col a {
+        display: block;
+        color: var(--g4);
+        font-size: 0.85rem;
+        text-decoration: none;
+        margin-bottom: 0.4rem;
+        line-height: 1.5;
+        transition: color 0.3s ease;
+      }
+      .footer-col a:hover {
+        color: var(--bg-light);
+      }
+      .footer-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 2rem;
+        font-size: 0.7rem;
+        color: var(--g3);
+        letter-spacing: 0.05em;
+      }
+      .footer-bottom .credit {
+        font-style: italic;
+      }
+      @media (max-width: 720px) {
+        .footer-top {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+          padding-bottom: 2rem;
+        }
+      }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        background: rgba(10, 10, 10, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s var(--ease-spring);
+      }
+      .lightbox.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .lightbox-content {
+        position: relative;
+        max-width: 90vw;
+        max-height: 85vh;
+        width: 800px;
+        background: var(--bg-dark);
+        border: 1px solid var(--g1);
+        transform: scale(0.95);
+        transition: transform 0.5s var(--ease-spring);
+        display: flex;
+        flex-direction: column;
+      }
+      .lightbox.open .lightbox-content {
+        transform: scale(1);
+      }
+      .lightbox-visual {
+        aspect-ratio: 4/3;
+        position: relative;
+        overflow: hidden;
+        background: var(--g1);
+      }
+      .lightbox-visual svg,
+      .lightbox-visual .gallery-visual {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .lightbox-info {
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+      .lightbox-info .lb-title {
+        font-family: "Fraunces", serif;
+        font-size: 1.25rem;
+        font-weight: 300;
+      }
+      .lightbox-info .lb-meta {
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--g3);
+      }
+      .lightbox-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--bg-light);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.3s ease,
+          transform 0.3s var(--ease-spring);
+        z-index: 2;
+      }
+      .lightbox-close:hover {
+        background: rgba(255, 255, 255, 0.12);
+        transform: rotate(90deg);
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition:
+          opacity 0.8s var(--ease-spring),
+          transform 0.8s var(--ease-spring);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-stagger > * {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.7s var(--ease-spring),
+          transform 0.7s var(--ease-spring);
+      }
+      .reveal-stagger.in > * {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-stagger.in > *:nth-child(1) {
+        transition-delay: 0.05s;
+      }
+      .reveal-stagger.in > *:nth-child(2) {
+        transition-delay: 0.12s;
+      }
+      .reveal-stagger.in > *:nth-child(3) {
+        transition-delay: 0.19s;
+      }
+      .reveal-stagger.in > *:nth-child(4) {
+        transition-delay: 0.26s;
+      }
+      .reveal-stagger.in > *:nth-child(5) {
+        transition-delay: 0.33s;
+      }
+      .reveal-stagger.in > *:nth-child(6) {
+        transition-delay: 0.4s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+        .mesh,
+        .scroll-line::after {
+          animation: none !important;
+        }
+        .marquee-track {
+          animation: none !important;
+        }
+        .hero-meta,
+        .hero-title,
+        .hero-cta,
+        .hero-footer {
+          opacity: 1;
+          transform: none;
+        }
+        .reveal,
+        .reveal-stagger > * {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div aria-hidden="true" class="grain"></div>
+    <div aria-hidden="true" class="scroll-progress" id="scrollProgress"></div>
+    ============ NAV ============
+    <nav aria-label="Primary" class="nav-dock" id="navDock">
+      <a class="nav-logo" href="#hero">
+        <img alt="G Estudio 16-9th" src="assets/img/logo.jpg" />
+      </a>
+      <div class="nav-links">
+        <a class="nav-link active" data-section="hero" href="#hero">
+          <span class="label"> Home </span>
+          <svg
+            class="icon"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewbox="0 0 24 24"
+          >
+            <path
+              d="M3 11l9-8 9 8v10a2 2 0 01-2 2h-4v-7h-6v7H5a2 2 0 01-2-2V11z"
+            ></path>
+          </svg>
+        </a>
+        <a class="nav-link" data-section="about" href="#about">
+          <span class="label"> About </span>
+          <svg
+            class="icon"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewbox="0 0 24 24"
+          >
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 8v4M12 16h.01"></path>
+          </svg>
+        </a>
+        <a class="nav-link" data-section="menu" href="#menu">
+          <span class="label"> Menu </span>
+          <svg
+            class="icon"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewbox="0 0 24 24"
+          >
+            <path d="M4 8h16M4 12h16M4 16h10"></path>
+          </svg>
+        </a>
+        <a class="nav-link" data-section="gallery" href="#gallery">
+          <span class="label"> Gallery </span>
+          <svg
+            class="icon"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewbox="0 0 24 24"
+          >
+            <rect height="7" width="7" x="3" y="3"></rect>
+            <rect height="7" width="7" x="14" y="3"></rect>
+            <rect height="7" width="7" x="3" y="14"></rect>
+            <rect height="7" width="7" x="14" y="14"></rect>
+          </svg>
+        </a>
+        <a class="nav-link" data-section="reviews" href="#reviews">
+          <span class="label"> Reviews </span>
+          <svg
+            class="icon"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewbox="0 0 24 24"
+          >
+            <path
+              d="M12 2l3 7 7 .5-5.5 4.5L18 21l-6-4-6 4 1.5-7L2 9.5 9 9z"
+            ></path>
+          </svg>
+        </a>
+        <a class="nav-link" data-section="visit" href="#visit">
+          <span class="label"> Visit </span>
+          <svg
+            class="icon"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            viewbox="0 0 24 24"
+          >
+            <path d="M12 22s8-7 8-13a8 8 0 10-16 0c0 6 8 13 8 13z"></path>
+            <circle cx="12" cy="9" r="2.5"></circle>
+          </svg>
+        </a>
+      </div>
+    </nav>
+    ============ HERO ============
+    <section class="hero" id="hero">
+      <div aria-hidden="true" class="hero-bg">
+        <div class="hero-photo"></div>
+        <div class="mesh"></div>
+        <div class="hero-vignette"></div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-meta">
+          <span class="eyebrow"> Cafe · Boutique · Bacolod </span>
+          <div class="rating-pill">
+            <span class="stars"> ★★★★★ </span>
+            <span class="dot-sep"> · </span>
+            <span class="count"> 5.0 / 6 reviews </span>
+          </div>
+        </div>
+        <h1 class="hero-title">
+          A small space,
+          <br />
+          <span class="italic"> artistically </span>
+          <br />
+          maximized.
+        </h1>
+        <div aria-hidden="true" class="gold-hairline"></div>
+        <div class="hero-cta">
+          <a
+            class="magnetic-btn primary"
+            data-magnetic=""
+            href="https://www.google.com/maps/search/?api=1&amp;query=10.670552563499806,122.95812556441821"
+            rel="noopener"
+            target="_blank"
+          >
+            <span class="inner"> Get Directions </span>
+            <svg
+              class="arrow"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewbox="0 0 24 24"
+              width="14"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </a>
+          <a class="magnetic-btn secondary" data-magnetic="" href="#menu">
+            <span class="inner"> Menu Highlights </span>
+            <svg
+              class="arrow"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewbox="0 0 24 24"
+              width="14"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <div class="hero-footer">
+        <div class="scroll-cue">
+          <span class="eyebrow"> Scroll </span>
+          <div class="scroll-line"></div>
+        </div>
+        <span class="hero-coords"> MXC5+66 · 6100 Bacolod </span>
+      </div>
+    </section>
+    ============ ABOUT ============
+    <section class="about" id="about">
+      <div class="section-inner">
+        <div class="section-header reveal">
+          <span class="section-num"> 01 — About </span>
+          <h2>
+            A boutique-cafe concept, composed down to the last square meter.
+          </h2>
+        </div>
+        <div class="about-grid">
+          <div class="reveal">
+            <p class="about-lead">
+              A small yet
+              <span class="italic"> artistically maximized </span>
+              coffee shop with boutique, strategically located in Bacolod City.
+            </p>
+          </div>
+          <div class="about-body reveal">
+            <p>
+              G Estudio 16-9th is a deliberate study in scale and intention. The
+              espresso bar, the retail vitrine, the corner seat by the window —
+              each is treated as part of a single continuous frame, the way a
+              gallery treats a wall.
+            </p>
+            <p>
+              Coffee is pulled with care; the boutique rotates quietly. The room
+              is small, but the experience is composed to feel considered, never
+              cramped. A space designed to stay a while, and to look closely.
+            </p>
+            <div class="atmosphere-chips">
+              <span class="chip">
+                <span class="dot"> </span>
+                Casual
+              </span>
+              <span class="chip">
+                <span class="dot"> </span>
+                Cozy
+              </span>
+              <span class="chip">
+                <span class="dot"> </span>
+                Trendy
+              </span>
+              <span class="chip">
+                <span class="dot"> </span>
+                Groups welcome
+              </span>
+              <span class="chip">
+                <span class="dot"> </span>
+                Restroom available
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    ============ MENU ============
+    <section class="menu" id="menu">
+      <div class="section-inner">
+        <div class="section-header reveal">
+          <span class="section-num"> 02 — Sample Highlights </span>
+          <h2>
+            Great coffee, great dessert — a sample of the things worth asking
+            for.
+          </h2>
+        </div>
+        <div class="menu-grid reveal-stagger">
+          Card 1: Signature Pour
+          <article class="menu-card">
+            <div class="card-visual">
+              <div class="card-bg"></div>
+              <div class="visual-default">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <circle
+                    cx="100"
+                    cy="100"
+                    opacity="0.4"
+                    r="78"
+                    stroke-dasharray="2 3"
+                  ></circle>
+                  <circle cx="100" cy="100" r="60"></circle>
+                  <circle cx="100" cy="100" opacity="0.5" r="42"></circle>
+                  <circle
+                    cx="100"
+                    cy="100"
+                    fill="#F7F7F5"
+                    opacity="0.85"
+                    r="14"
+                    stroke="none"
+                  ></circle>
+                </svg>
+              </div>
+              <div class="visual-hover">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <circle cx="100" cy="100" r="78"></circle>
+                  <path
+                    d="M 60 100 Q 80 80 100 100 T 140 100"
+                    stroke-width="1.5"
+                  ></path>
+                  <path
+                    d="M 60 115 Q 80 95 100 115 T 140 115"
+                    opacity="0.6"
+                  ></path>
+                  <circle
+                    cx="100"
+                    cy="100"
+                    fill="#C9A24B"
+                    r="4"
+                    stroke="none"
+                  ></circle>
+                </svg>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="meta-row">
+                <span class="meta-cat"> Coffee · Signature </span>
+                <span class="meta-price"> ₱120 </span>
+              </div>
+              <h3>House Pour</h3>
+              <p class="meta-desc">
+                Single-origin, slow-brewed. Ask about today's roast — it changes
+                weekly.
+              </p>
+            </div>
+          </article>
+          Card 2: Spanish Latte
+          <article class="menu-card">
+            <div class="card-visual">
+              <div class="card-bg"></div>
+              <div class="visual-default">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path
+                    d="M 60 70 L 65 150 Q 65 165 80 165 L 120 165 Q 135 165 135 150 L 140 70 Z"
+                  ></path>
+                  <ellipse cx="100" cy="70" rx="40" ry="8"></ellipse>
+                  <ellipse
+                    cx="100"
+                    cy="80"
+                    opacity="0.5"
+                    rx="34"
+                    ry="6"
+                  ></ellipse>
+                </svg>
+              </div>
+              <div class="visual-hover">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path
+                    d="M 60 70 L 65 150 Q 65 165 80 165 L 120 165 Q 135 165 135 150 L 140 70 Z"
+                    fill="#F7F7F5"
+                    fill-opacity="0.08"
+                  ></path>
+                  <ellipse cx="100" cy="70" rx="40" ry="8"></ellipse>
+                  <path
+                    d="M 75 75 Q 85 65 95 75 Q 105 65 115 75 Q 125 65 130 75"
+                    stroke-width="1.5"
+                  ></path>
+                  <path d="M 70 90 Q 100 85 130 90" opacity="0.4"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="meta-row">
+                <span class="meta-cat"> Coffee · Espresso </span>
+                <span class="meta-price"> ₱140 </span>
+              </div>
+              <h3>Spanish Latte</h3>
+              <p class="meta-desc">
+                Bold espresso, condensed milk, a slow-pulled shot. Sweet without
+                being loud.
+              </p>
+            </div>
+          </article>
+          Card 3: Cold Brew
+          <article class="menu-card">
+            <div class="card-visual">
+              <div class="card-bg"></div>
+              <div class="visual-default">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path
+                    d="M 70 40 L 70 160 Q 70 170 80 170 L 120 170 Q 130 170 130 160 L 130 40 Z"
+                  ></path>
+                  <line opacity="0.4" x1="70" x2="130" y1="60" y2="60"></line>
+                  <rect
+                    fill="#F7F7F5"
+                    fill-opacity="0.12"
+                    height="80"
+                    stroke="none"
+                    width="44"
+                    x="78"
+                    y="80"
+                  ></rect>
+                </svg>
+              </div>
+              <div class="visual-hover">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path
+                    d="M 70 40 L 70 160 Q 70 170 80 170 L 120 170 Q 130 170 130 160 L 130 40 Z"
+                    fill="#F7F7F5"
+                    fill-opacity="0.15"
+                    stroke="none"
+                  ></path>
+                  <path
+                    d="M 70 40 L 70 160 Q 70 170 80 170 L 120 170 Q 130 170 130 160 L 130 40"
+                  ></path>
+                  <rect
+                    fill="#F7F7F5"
+                    height="6"
+                    opacity="0.7"
+                    width="6"
+                    x="82"
+                    y="70"
+                  ></rect>
+                  <rect
+                    fill="#F7F7F5"
+                    height="6"
+                    opacity="0.7"
+                    width="6"
+                    x="98"
+                    y="78"
+                  ></rect>
+                  <rect
+                    fill="#F7F7F5"
+                    height="6"
+                    opacity="0.7"
+                    width="6"
+                    x="114"
+                    y="72"
+                  ></rect>
+                  <rect
+                    fill="#F7F7F5"
+                    height="6"
+                    opacity="0.5"
+                    width="6"
+                    x="90"
+                    y="90"
+                  ></rect>
+                  <rect
+                    fill="#F7F7F5"
+                    height="6"
+                    opacity="0.5"
+                    width="6"
+                    x="108"
+                    y="95"
+                  ></rect>
+                </svg>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="meta-row">
+                <span class="meta-cat"> Coffee · Cold </span>
+                <span class="meta-price"> ₱150 </span>
+              </div>
+              <h3>Cold Brew</h3>
+              <p class="meta-desc">
+                Steeped 18 hours, served over a single large cube. Velvety,
+                low-acid.
+              </p>
+            </div>
+          </article>
+          Card 4: Croissant
+          <article class="menu-card">
+            <div class="card-visual">
+              <div class="card-bg"></div>
+              <div class="visual-default">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path
+                    d="M 40 120 Q 50 80 100 70 Q 150 80 160 120 Q 150 140 100 135 Q 50 140 40 120 Z"
+                  ></path>
+                  <path
+                    d="M 60 110 Q 80 95 100 100 M 100 100 Q 120 95 140 110"
+                    opacity="0.5"
+                  ></path>
+                </svg>
+              </div>
+              <div class="visual-hover">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path
+                    d="M 40 120 Q 50 80 100 70 Q 150 80 160 120 Q 150 140 100 135 Q 50 140 40 120 Z"
+                    fill="#F7F7F5"
+                    fill-opacity="0.1"
+                  ></path>
+                  <path
+                    d="M 55 110 Q 75 92 100 98 M 100 98 Q 125 92 145 110"
+                    stroke-width="1.5"
+                  ></path>
+                  <path
+                    d="M 65 120 Q 85 105 100 110 M 100 110 Q 115 105 135 120"
+                    opacity="0.5"
+                  ></path>
+                  <circle cx="70" cy="85" fill="#F7F7F5" r="1.5"></circle>
+                  <circle cx="130" cy="85" fill="#F7F7F5" r="1.5"></circle>
+                  <circle cx="100" cy="75" fill="#F7F7F5" r="1.5"></circle>
+                </svg>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="meta-row">
+                <span class="meta-cat"> Quick Bite </span>
+                <span class="meta-price"> ₱90 </span>
+              </div>
+              <h3>Butter Croissant</h3>
+              <p class="meta-desc">
+                Laminated 27 layers, baked fresh each morning. Best before noon.
+              </p>
+            </div>
+          </article>
+          Card 5: Chocolate Tart
+          <article class="menu-card">
+            <div class="card-visual">
+              <div class="card-bg"></div>
+              <div class="visual-default">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <circle cx="100" cy="100" r="60"></circle>
+                  <circle cx="100" cy="100" opacity="0.4" r="48"></circle>
+                  <circle cx="100" cy="100" opacity="0.7" r="20"></circle>
+                </svg>
+              </div>
+              <div class="visual-hover">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <circle
+                    cx="100"
+                    cy="100"
+                    fill="#F7F7F5"
+                    fill-opacity="0.08"
+                    r="60"
+                  ></circle>
+                  <circle cx="100" cy="100" r="60"></circle>
+                  <path
+                    d="M 70 100 Q 85 85 100 100 Q 115 115 130 100"
+                    stroke-width="1.5"
+                  ></path>
+                  <path
+                    d="M 70 110 Q 85 95 100 110 Q 115 125 130 110"
+                    opacity="0.5"
+                  ></path>
+                  <circle cx="85" cy="85" fill="#F7F7F5" r="2"></circle>
+                  <circle cx="115" cy="115" fill="#F7F7F5" r="2"></circle>
+                  <circle
+                    cx="115"
+                    cy="85"
+                    fill="#F7F7F5"
+                    opacity="0.6"
+                    r="2"
+                  ></circle>
+                </svg>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="meta-row">
+                <span class="meta-cat"> Dessert </span>
+                <span class="meta-price"> ₱160 </span>
+              </div>
+              <h3>Chocolate Tart</h3>
+              <p class="meta-desc">
+                Single-origin dark ganache, salted shortcrust. A small portion,
+                intentionally.
+              </p>
+            </div>
+          </article>
+          Card 6: Cheesecake
+          <article class="menu-card">
+            <div class="card-visual">
+              <div class="card-bg"></div>
+              <div class="visual-default">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path d="M 50 130 L 70 70 L 130 70 L 150 130 Z"></path>
+                  <line x1="50" x2="150" y1="130" y2="130"></line>
+                  <line opacity="0.4" x1="70" x2="70" y1="70" y2="130"></line>
+                  <line opacity="0.4" x1="90" x2="90" y1="70" y2="130"></line>
+                  <line opacity="0.4" x1="110" x2="110" y1="70" y2="130"></line>
+                  <line opacity="0.4" x1="130" x2="130" y1="70" y2="130"></line>
+                </svg>
+              </div>
+              <div class="visual-hover">
+                <svg
+                  fill="none"
+                  stroke="#F7F7F5"
+                  stroke-width="1.2"
+                  viewbox="0 0 200 200"
+                >
+                  <path
+                    d="M 50 130 L 70 70 L 130 70 L 150 130 Z"
+                    fill="#F7F7F5"
+                    fill-opacity="0.1"
+                  ></path>
+                  <path d="M 50 130 L 70 70 L 130 70 L 150 130 Z"></path>
+                  <line x1="50" x2="150" y1="130" y2="130"></line>
+                  <ellipse cx="100" cy="70" rx="30" ry="6"></ellipse>
+                  <circle
+                    cx="100"
+                    cy="68"
+                    fill="#C9A24B"
+                    r="3"
+                    stroke="none"
+                  ></circle>
+                  <line opacity="0.4" x1="70" x2="70" y1="85" y2="130"></line>
+                  <line opacity="0.4" x1="100" x2="100" y1="85" y2="130"></line>
+                  <line opacity="0.4" x1="130" x2="130" y1="85" y2="130"></line>
+                </svg>
+              </div>
+            </div>
+            <div class="card-meta">
+              <div class="meta-row">
+                <span class="meta-cat"> Dessert · Signature </span>
+                <span class="meta-price"> ₱180 </span>
+              </div>
+              <h3>Basque Cheesecake</h3>
+              <p class="meta-desc">
+                Burnt top, custard center, served barely chilled. Pairs with
+                anything.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    ============ GALLERY ============
+    <section class="gallery" id="gallery">
+      <div class="section-inner">
+        <div class="section-header reveal">
+          <span class="section-num"> 03 — Gallery </span>
+          <h2>The space, the objects, the morning light.</h2>
+        </div>
+        <div class="gallery-grid reveal-stagger">
+          <div
+            aria-label="Open Interior — The Long Wall image"
+            class="gallery-item big"
+            data-meta="01 / 08"
+            data-title="Interior — The Long Wall"
+            data-visual="interior"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/big.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Interior · The Long Wall </span>
+              <span> 01 / 08 </span>
+            </div>
+          </div>
+          <div
+            aria-label="Open Boutique Vitrine image"
+            class="gallery-item tall clip-arch"
+            data-meta="02 / 08"
+            data-title="Boutique Vitrine"
+            data-visual="vitrine"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/clip-arch-1.webp&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Boutique · Vitrine </span>
+              <span> 02 / 08 </span>
+            </div>
+          </div>
+          <div
+            aria-label="Open Espresso Bar image"
+            class="gallery-item clip-circle"
+            data-meta="03 / 08"
+            data-title="Espresso Bar"
+            data-visual="espresso"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/clip-circle.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Bar · Espresso </span>
+              <span> 03 / 08 </span>
+            </div>
+          </div>
+          <div
+            aria-label="Open Morning Light image"
+            class="gallery-item"
+            data-meta="04 / 08"
+            data-title="Morning Light"
+            data-visual="light"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/MorningLight.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Light · Morning </span>
+              <span> 04 / 08 </span>
+            </div>
+          </div>
+          <div
+            aria-label="Open Coffee Detail image"
+            class="gallery-item wide"
+            data-meta="05 / 08"
+            data-title="Coffee Detail"
+            data-visual="coffee"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/wide.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Coffee · Pour </span>
+              <span> 05 / 08 </span>
+            </div>
+          </div>
+          <div
+            aria-label="Open Dessert, Plated image"
+            class="gallery-item clip-arch"
+            data-meta="06 / 08"
+            data-title="Dessert, Plated"
+            data-visual="dessert"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/clip-arch-2.jpg&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Dessert · Plated </span>
+              <span> 06 / 08 </span>
+            </div>
+          </div>
+          <div
+            aria-label="Open Corner Seat image"
+            class="gallery-item"
+            data-meta="07 / 08"
+            data-title="Corner Seat"
+            data-visual="corner"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/cornerseat.webp&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Seating · Corner </span>
+              <span> 07 / 08 </span>
+            </div>
+          </div>
+          <div
+            aria-label="Open Retail Detail image"
+            class="gallery-item clip-pill"
+            data-meta="08 / 08"
+            data-title="Retail Detail"
+            data-visual="retail"
+            role="button"
+            tabindex="0"
+          >
+            <div
+              class="gallery-visual"
+              style="
+                background-image: url(&quot;assets/img/clip-pill.png&quot;);
+                background-size: cover;
+                background-position: center;
+              "
+            ></div>
+            <div class="caption">
+              <span> Retail · Detail </span>
+              <span> 08 / 08 </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    ============ REVIEWS ============
+    <section class="reviews" id="reviews">
+      <div class="section-inner">
+        <div class="section-header reveal">
+          <span class="section-num"> 04 — Reviews </span>
+          <h2>
+            Six public reviews. Six perfect fives. We're keeping it that way.
+          </h2>
+        </div>
+        <div class="reviews-top reveal">
+          <div class="big-rating">
+            <div class="num">
+              5.0
+              <span class="small"> / 5 </span>
+            </div>
+            <div class="stars">★★★★★</div>
+            <div class="label">Based on 6 public reviews</div>
+          </div>
+          <div class="breakdown">
+            <div class="bar-row">
+              <span> 5★ </span>
+              <div class="bar-track">
+                <div class="bar-fill" data-width="100"></div>
+              </div>
+              <span> 6 </span>
+            </div>
+            <div class="bar-row">
+              <span> 4★ </span>
+              <div class="bar-track">
+                <div class="bar-fill" data-width="0"></div>
+              </div>
+              <span> 0 </span>
+            </div>
+            <div class="bar-row">
+              <span> 3★ </span>
+              <div class="bar-track">
+                <div class="bar-fill" data-width="0"></div>
+              </div>
+              <span> 0 </span>
+            </div>
+            <div class="bar-row">
+              <span> 2★ </span>
+              <div class="bar-track">
+                <div class="bar-fill" data-width="0"></div>
+              </div>
+              <span> 0 </span>
+            </div>
+            <div class="bar-row">
+              <span> 1★ </span>
+              <div class="bar-track">
+                <div class="bar-fill" data-width="0"></div>
+              </div>
+              <span> 0 </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      Desktop marquee
+      <div aria-hidden="false" class="marquee">
+        <div class="marquee-track" id="marqueeTrack">
+          cards duplicated by JS for seamless loop
+        </div>
+      </div>
+      Touch fallback
+      <div class="marquee-touch" id="marqueeTouch"></div>
+    </section>
+    ============ VISIT ============
+    <section class="visit" id="visit">
+      <div class="section-inner">
+        <div class="section-header reveal">
+          <span class="section-num"> 05 — Visit Us </span>
+          <h2>Find the door. We'll have the kettle on.</h2>
+        </div>
+        <div class="visit-grid">
+          <div class="visit-info reveal">
+            <div class="info-block">
+              <span class="info-label"> Address </span>
+              <div class="info-value">
+                16 L N Agustin Dr,
+                <br />
+                Bacolod, 6100
+                <br />
+                Negros Occidental, Philippines
+                <span class="sub"> Plus code: MXC5+66 Bacolod </span>
+              </div>
+            </div>
+            <div class="info-block">
+              <span class="info-label"> Contact </span>
+              <div class="info-value">
+                <a href="tel:09816904000"> 0981 690 4000 </a>
+                <br />
+                <a href="mailto:estudio16x9th@gmail.com">
+                  estudio16x9th@gmail.com
+                </a>
+              </div>
+            </div>
+            <div class="info-block">
+              <span class="info-label"> Hours </span>
+              <div class="info-value">
+                Message us for current hours
+                <span class="sub">
+                  We're a small team — hours shift with the season.
+                </span>
+              </div>
+            </div>
+            <div class="info-block">
+              <span class="info-label"> Parking </span>
+              <div class="info-value">
+                Free parking lot + free street parking
+                <span class="sub">
+                  Both options are within a one-minute walk.
+                </span>
+              </div>
+            </div>
+            <div class="info-block">
+              <span class="info-label"> Follow </span>
+              <div class="info-value">
+                <div class="social-row">
+                  <a
+                    aria-label="Instagram"
+                    class="social-link"
+                    href="https://www.instagram.com/g.estudio16x9th"
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    <svg
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      viewbox="0 0 24 24"
+                    >
+                      <rect height="18" rx="5" width="18" x="3" y="3"></rect>
+                      <circle cx="12" cy="12" r="4"></circle>
+                      <circle
+                        cx="17.5"
+                        cy="6.5"
+                        fill="currentColor"
+                        r="0.8"
+                      ></circle>
+                    </svg>
+                  </a>
+                  <a
+                    aria-label="TikTok"
+                    class="social-link"
+                    href="https://www.tiktok.com/@g.estudio.16x9th"
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    <svg fill="currentColor" viewbox="0 0 24 24">
+                      <path
+                        d="M19.6 6.3a4.8 4.8 0 01-3-1.2 4.8 4.8 0 01-1.2-3h-3.4v12.7a2.4 2.4 0 11-2.4-2.4c.2 0 .5 0 .7.1V9.1a5.8 5.8 0 00-.7 0 5.8 5.8 0 105.8 5.8V9.3a8 8 0 004.2 1.2V7.1a3 3 0 01-.2-.8z"
+                      ></path>
+                    </svg>
+                  </a>
+                  <a
+                    aria-label="Facebook"
+                    class="social-link"
+                    href="https://www.facebook.com/GEstudio16x9th"
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    <svg fill="currentColor" viewbox="0 0 24 24">
+                      <path
+                        d="M22 12a10 10 0 10-11.5 9.9v-7H7.9V12h2.6V9.8c0-2.6 1.5-4 3.9-4 1.1 0 2.3.2 2.3.2v2.5h-1.3c-1.3 0-1.7.8-1.7 1.6V12h2.9l-.5 2.9h-2.4v7A10 10 0 0022 12z"
+                      ></path>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="map-block reveal">
+            <div class="map-canvas">
+              <div id="leafletMap"></div>
+              <div
+                class="map-touch-overlay"
+                id="mapTouchOverlay"
+                style="display: none"
+              >
+                <span> Tap to interact with map </span>
+              </div>
+            </div>
+            <div class="map-label">
+              <div class="label-text">
+                <strong> G Estudio 16-9th </strong>
+                16 L N Agustin Dr · MXC5+66
+              </div>
+              <a
+                class="directions-btn"
+                href="https://www.google.com/maps/search/?api=1&amp;query=10.670552563499806,122.95812556441821"
+                rel="noopener"
+                target="_blank"
+              >
+                Directions →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    ============ FOOTER ============
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div class="footer-col">
+            <div class="footer-logo">
+              <img alt="G Estudio 16-9th" src="assets/img/logo.jpg" />
+            </div>
+            <p class="footer-tag">
+              A small yet artistically maximized coffee shop with boutique, in
+              Bacolod City.
+            </p>
+          </div>
+          <div class="footer-col">
+            <h4>Visit</h4>
+            <p>16 L N Agustin Dr</p>
+            <p>Bacolod, 6100</p>
+            <p>Negros Occidental, PH</p>
+            <p style="margin-top: 0.75rem">
+              <a href="tel:09816904000"> 0981 690 4000 </a>
+            </p>
+          </div>
+          <div class="footer-col">
+            <h4>Elsewhere</h4>
+            <a
+              href="https://www.instagram.com/g.estudio16x9th"
+              rel="noopener"
+              target="_blank"
+            >
+              Instagram ↗
+            </a>
+            <a
+              href="https://www.tiktok.com/@g.estudio.16x9th"
+              rel="noopener"
+              target="_blank"
+            >
+              TikTok ↗
+            </a>
+            <a
+              href="https://www.facebook.com/GEstudio16x9th"
+              rel="noopener"
+              target="_blank"
+            >
+              Facebook ↗
+            </a>
+            <a href="mailto:estudio16x9th@gmail.com"> Email ↗ </a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>
+            ©
+            <span id="year"> </span>
+            G Estudio 16-9th Cafe Boutique. All rights reserved.
+          </span>
+          <span class="credit">
+            Business info via Google Maps · Site composed in Bacolod.
+          </span>
+        </div>
+      </div>
+    </footer>
+    ============ LIGHTBOX ============
+    <div
+      aria-hidden="true"
+      aria-modal="true"
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+    >
+      <button aria-label="Close" class="lightbox-close" id="lightboxClose">
+        <svg
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-width="1.8"
+          viewbox="0 0 24 24"
+          width="16"
+        >
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+      <div class="lightbox-content">
+        <div class="lightbox-visual" id="lightboxVisual"></div>
+        <div class="lightbox-info">
+          <span class="lb-title" id="lightboxTitle"> </span>
+          <span class="lb-meta" id="lightboxMeta"> </span>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        "use strict";
+
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        const isTouch = window.matchMedia(
+          "(hover: none) and (pointer: coarse)",
+        ).matches;
+
+        document.getElementById("year").textContent = new Date().getFullYear();
+
+        const cafeLatLng = [10.670552563499806, 122.95812556441821];
+        const leafletEl = document.getElementById("leafletMap");
+        if (leafletEl && window.L) {
+          const map = L.map("leafletMap", {
+            center: cafeLatLng,
+            zoom: 17,
+            scrollWheelZoom: false,
+            dragging: !isTouch,
+            tap: !isTouch,
+            zoomControl: true,
+            attributionControl: true,
+          });
+
+          L.tileLayer(
+            "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+            {
+              attribution: "&copy; OpenStreetMap &copy; CARTO",
+              maxZoom: 20,
+            },
+          ).addTo(map);
+
+          const cafeIcon = L.divIcon({
+            className: "",
+            html: `
+        <div style="position:relative;width:14px;height:14px;">
+          <div style="width:14px;height:14px;background:#0A0A0A;border:3px solid #F7F7F5;border-radius:50%;box-shadow:0 0 0 1px #0A0A0A;"></div>
+        </div>`,
+            iconSize: [14, 14],
+            iconAnchor: [7, 7],
+          });
+
+          L.marker(cafeLatLng, { icon: cafeIcon })
+            .addTo(map)
+            .bindPopup(
+              "<strong>G Estudio 16-9th</strong><br>16 L N Agustin Dr, Bacolod",
+            );
+
+          map.on("click", () => map.scrollWheelZoom.enable());
+
+          if (isTouch) {
+            const overlay = document.getElementById("mapTouchOverlay");
+            if (overlay) {
+              overlay.style.display = "";
+              overlay.addEventListener("click", () => {
+                overlay.classList.add("hidden");
+                map.dragging.enable();
+                map.tap && map.tap.enable();
+                map.once("mouseout", () => {
+                  map.dragging.disable();
+                  map.tap && map.tap.disable();
+                  overlay.classList.remove("hidden");
+                });
+              });
+            }
+          }
+        }
+
+        const progress = document.getElementById("scrollProgress");
+        const navDock = document.getElementById("navDock");
+        function onScroll() {
+          const scrollTop = window.scrollY;
+          const docHeight =
+            document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+          progress.style.width = pct + "%";
+          navDock.classList.toggle("scrolled", scrollTop > 50);
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        if (!reducedMotion && !isTouch) {
+          document.querySelectorAll("[data-magnetic]").forEach((btn) => {
+            const inner = btn.querySelector(".inner");
+            const strength = 0.35;
+            btn.addEventListener("mousemove", (e) => {
+              const rect = btn.getBoundingClientRect();
+              const x = e.clientX - rect.left - rect.width / 2;
+              const y = e.clientY - rect.top - rect.height / 2;
+              btn.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
+              if (inner)
+                inner.style.transform = `translate(${x * strength * 0.3}px, ${y * strength * 0.3}px)`;
+            });
+            btn.addEventListener("mouseleave", () => {
+              btn.style.transform = "translate(0, 0)";
+              if (inner) inner.style.transform = "translate(0, 0)";
+            });
+          });
+        }
+
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("in");
+                if (entry.target.classList.contains("reviews-top")) {
+                  entry.target.querySelectorAll(".bar-fill").forEach((fill) => {
+                    const w = fill.dataset.width;
+                    fill.style.width = w + "%";
+                  });
+                }
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.15, rootMargin: "0px 0px -50px 0px" },
+        );
+
+        document
+          .querySelectorAll(".reveal, .reveal-stagger")
+          .forEach((el) => revealObserver.observe(el));
+
+        const navLinks = document.querySelectorAll(".nav-link");
+        const sections = document.querySelectorAll("section[id]");
+        const navObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.id;
+                navLinks.forEach((link) => {
+                  link.classList.toggle("active", link.dataset.section === id);
+                });
+              }
+            });
+          },
+          { threshold: 0.4, rootMargin: "-20% 0px -40% 0px" },
+        );
+        sections.forEach((s) => navObserver.observe(s));
+
+        const reviews = [
+          {
+            stars: 5,
+            text: "A genuinely unique spot in Bacolod — the kind of place you walk into and immediately want to tell someone about. Small, but every detail is considered.",
+            name: "Edna Cuesta",
+            meta: "Dined in",
+            initial: "E",
+          },
+          {
+            stars: 5,
+            text: "I left with photos of the space itself, not just the coffee. The boutique corner is curated like a gallery wall. Hard to find this kind of intentionality.",
+            name: "Khaye Cuesta",
+            meta: "Dined in · Photos",
+            initial: "K",
+          },
+          {
+            stars: 5,
+            text: "Grabbed an order to go and regretted not staying. The coffee was excellent — and the dessert was the kind you remember a week later.",
+            name: "Rhenee Mae Delicano Cuesta",
+            meta: "Take out",
+            initial: "R",
+          },
+          {
+            stars: 5,
+            text: "The atmosphere is the menu, almost. Casual but design-forward. A study in how much you can do with a small room if you actually try.",
+            name: "Verified Guest",
+            meta: "Dined in",
+            initial: "G",
+          },
+        ];
+
+        function buildCard(r) {
+          return `
+      <article class="review-card">
+        <div class="stars">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</div>
+        <p class="text">"${r.text}"</p>
+        <div class="author">
+          <div class="author-left">
+            <div class="avatar">${r.initial}</div>
+            <div>
+              <div class="name">${r.name}</div>
+            </div>
+          </div>
+          <span class="meta">${r.meta}</span>
+        </div>
+      </article>
+    `;
+        }
+
+        const marqueeTrack = document.getElementById("marqueeTrack");
+        const marqueeTouch = document.getElementById("marqueeTouch");
+        marqueeTrack.innerHTML =
+          reviews.map(buildCard).join("") + reviews.map(buildCard).join("");
+        marqueeTouch.innerHTML = reviews.map(buildCard).join("");
+
+        const lightbox = document.getElementById("lightbox");
+        const lbVisual = document.getElementById("lightboxVisual");
+        const lbTitle = document.getElementById("lightboxTitle");
+        const lbMeta = document.getElementById("lightboxMeta");
+        const lbClose = document.getElementById("lightboxClose");
+
+        function openLightbox(item) {
+          const visual = item.querySelector(".gallery-visual").cloneNode(true);
+          visual.style.position = "absolute";
+          visual.style.inset = "0";
+          lbVisual.innerHTML = "";
+          lbVisual.appendChild(visual);
+          lbTitle.textContent = item.dataset.title || "";
+          lbMeta.textContent = item.dataset.meta || "";
+          lightbox.classList.add("open");
+          lightbox.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+        }
+
+        document.querySelectorAll(".gallery-item").forEach((item) => {
+          item.addEventListener("click", () => {
+            openLightbox(item);
+          });
+
+          item.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox(item);
+            }
+          });
+        });
+
+        function closeLightbox() {
+          lightbox.classList.remove("open");
+          lightbox.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+        }
+        lbClose.addEventListener("click", closeLightbox);
+        lightbox.addEventListener("click", (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeLightbox();
+        });
+
+        if (!reducedMotion && !isTouch) {
+          document.querySelectorAll(".menu-card").forEach((card) => {
+            card.addEventListener("mousemove", (e) => {
+              const rect = card.getBoundingClientRect();
+              const x = (e.clientX - rect.left) / rect.width - 0.5;
+              const y = (e.clientY - rect.top) / rect.height - 0.5;
+              const visual = card.querySelector(".card-visual");
+              if (visual)
+                visual.style.transform = `perspective(800px) rotateY(${x * 4}deg) rotateX(${-y * 4}deg)`;
+            });
+            card.addEventListener("mouseleave", () => {
+              const visual = card.querySelector(".card-visual");
+              if (visual) visual.style.transform = "";
+            });
+          });
+        }
+
+        document.querySelectorAll('a[href^="#"]').forEach((link) => {
+          link.addEventListener("click", (e) => {
+            const href = link.getAttribute("href");
+            if (href === "#" || href.length < 2) return;
+            const target = document.querySelector(href);
+            if (target) {
+              e.preventDefault();
+              const top =
+                target.getBoundingClientRect().top + window.scrollY - 20;
+              window.scrollTo({
+                top,
+                behavior: reducedMotion ? "auto" : "smooth",
+              });
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
